@@ -66,13 +66,18 @@ The first token on each `but diff` / `but status` line is that line's ID. When a
 
 ## Non-Negotiable Rules
 
-1. Use `but` for all write operations. Never run `git add`, `git commit`,
-   `git push`, `git fetch`, `git pull`, `git checkout`, `git merge`,
-   `git rebase`, `git stash`, or `git cherry-pick`; `but pull --check` fetches.
-   The only exceptions are selecting a side of a conflicted submodule in
-   resolution mode (see Resolve conflicted commits) and creating a missing
-   target branch (see Notes). If the user says a `git` write command, translate
-   it to `but` and run that.
+1. Use `but` for routine write operations; `but pull --check` fetches. Translate
+   routine Git commands to `but`. For the submodule and missing-target
+   exceptions, see Resolve conflicted commits and Notes.
+   - **but.nix fallback:** Use plain Git for local recovery only when the
+     repository's operating rules authorize it. Return to `but` after recovery.
+   - If those rules authorize plain-Git publication and GitButler cannot
+     publish the assigned ref, verify the outgoing diff and live remote tip.
+     Push only the assigned ref. If the remote tip is an ancestor of the
+     intended commit, push without force even if GitButler says force is
+     required. For an authorized rewrite, use an explicit lease on the live
+     tip. Do not bypass a rejection of the update itself. Verify the remote SHA
+     and return to `but`.
 2. Mutation commands print their result without appending workspace status. Add
    `--status-after` only when the next step needs resulting workspace IDs or
    details; otherwise trust the mutation result and do not run a verification
